@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="si" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshMart Grocery - ඔබේ එදිනෙදා අවශ්‍යතා</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Sinhala -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Sinhala', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        accent: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom smooth scrollbar for cart drawer */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Navigation Bar -->
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo / Shop Name -->
+                <a href="#home" class="flex items-center gap-2.5 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white text-xl shadow-md group-hover:scale-105 transition-transform">
+                        🛒
+                    </div>
+                    <div>
+                        <span class="block text-lg font-extrabold text-brand-900 leading-tight" id="nav-shop-name">FreshMart Grocery</span>
+                        <span class="block text-[10px] font-semibold text-accent-600 uppercase tracking-wider">නැවුම් ග්‍රොසරි වෙළඳසැල</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors">Home</a>
+                    <a href="#products" class="text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors">Categories & Products</a>
+                    <a href="#about" class="text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors">About Us</a>
+                    <a href="#contact" class="text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors">Contact</a>
+                </div>
+
+                <!-- Right Actions: Order List Button & Mobile Menu -->
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleCart()" class="relative flex items-center gap-2 bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 px-3.5 py-2 rounded-xl font-semibold text-sm transition-all active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        </svg>
+                        <span class="hidden sm:inline">Order List</span>
+                        <span id="cart-badge" class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold leading-none text-white bg-accent-500 rounded-full">0</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <svg id="menu-icon-open" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                        <svg id="menu-icon-close" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <a href="#home" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">Home (මුල් පිටුව)</a>
+            <a href="#products" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">Categories & Products (භාණ්ඩ)</a>
+            <a href="#about" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">About Us (අප ගැන)</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">Contact (සම්බන්ධ වන්න)</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative overflow-hidden bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white">
+        <!-- Decorative Background Shapes -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-accent-400 blur-3xl"></div>
+            <div class="absolute bottom-0 left-10 w-72 h-72 rounded-full bg-brand-400 blur-3xl"></div>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-accent-300 text-xs sm:text-sm font-semibold mb-6">
+                        <span class="w-2 h-2 rounded-full bg-accent-400 animate-pulse"></span>
+                        <span>Open Daily • 7:00 AM – 9:30 PM</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-4">
+                        ඔබේ එදිනෙදා අවශ්‍යතා සඳහා <span class="text-accent-400">නැවුම් භාණ්ඩ</span>
+                    </h1>
+                    <h2 class="text-xl sm:text-2xl font-semibold text-brand-100 mb-5">
+                        Fresh Daily Essentials for Your Home
+                    </h2>
+                    <p class="text-brand-100/90 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                        නැවුම් එළවළු, පලතුරු, සහල්, වියළි ආහාර සහ ගෘහ භාණ්ඩ සාධාරණ මිලට එකම තැනකින් ලබා ගන්න. (Quality groceries at fair local prices.)
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                        <a href="#products" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-accent-500 hover:bg-accent-600 text-slate-950 font-bold px-8 py-3.5 rounded-2xl shadow-lg shadow-accent-500/25 transition-all hover:-translate-y-0.5 active:scale-95">
+                            <span>Browse Products</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </a>
+                        <a href="#contact" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold px-7 py-3.5 rounded-2xl backdrop-blur-sm transition-all">
+                            <span>Shop Location & Hours</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Visual Feature Card -->
+                <div class="lg:col-span-5 hidden sm:block">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 p-6 rounded-3xl shadow-2xl">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-white/95 text-slate-800 p-4 rounded-2xl shadow-md text-center">
+                                <div class="text-4xl mb-2">🥦</div>
+                                <p class="font-bold text-sm text-brand-900">Fresh Produce</p>
+                                <p class="text-xs text-slate-500">නැවුම් එළවළු</p>
+                            </div>
+                            <div class="bg-white/95 text-slate-800 p-4 rounded-2xl shadow-md text-center">
+                                <div class="text-4xl mb-2">🌾</div>
+                                <p class="font-bold text-sm text-brand-900">Rice & Grains</p>
+                                <p class="text-xs text-slate-500">සහල් සහ ධාන්‍ය</p>
+                            </div>
+                            <div class="bg-white/95 text-slate-800 p-4 rounded-2xl shadow-md text-center">
+                                <div class="text-4xl mb-2">🥛</div>
+                                <p class="font-bold text-sm text-brand-900">Dairy & Drinks</p>
+                                <p class="text-xs text-slate-500">කිරි සහ බීම</p>
+                            </div>
+                            <div class="bg-white/95 text-slate-800 p-4 rounded-2xl shadow-md text-center">
+                                <div class="text-4xl mb-2">🧴</div>
+                                <p class="font-bold text-sm text-brand-900">Household</p>
+                                <p class="text-xs text-slate-500">ගෘහ භාණ්ඩ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories & Featured Products Section -->
+    <section id="products" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="text-brand-600 font-bold text-sm uppercase tracking-wider">Our Store Catalogue</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1 mb-3">Featured Products & Categories</h2>
+            <p class="text-slate-600">අවශ්‍ය වර්ගය තෝරා භාණ්ඩ බලන්න. "Add to List" ක්ලික් කර ඔබේ ඇණවුම් ලැයිස්තුව සකස් කරගන්න.</p>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
+            <!-- Category Filter Tabs -->
+            <div class="flex flex-wrap justify-center md:justify-start gap-2 w-full md:w-auto" id="category-filters">
+                <button data-category="all" class="filter-btn active px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-brand-600 text-white shadow-md shadow-brand-600/20">
+                    All (සියල්ල)
+                </button>
+                <button data-category="produce" class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-brand-50 hover:text-brand-700">
+                    🥬 Fresh Produce (එළවළු හා පලතුරු)
+                </button>
+                <button data-category="dry" class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-brand-50 hover:text-brand-700">
+                    🌾 Dry Goods & Rice (වියළි ආහාර)
+                </button>
+                <button data-category="dairy" class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-brand-50 hover:text-brand-700">
+                    🥛 Dairy & Beverages (කිරි / බීම)
+                </button>
+                <button data-category="household" class="filter-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-brand-50 hover:text-brand-700">
+                    🧴 Household (ගෘහ භාණ්ඩ)
+                </button>
+            </div>
+
+            <!-- Search Input -->
+            <div class="relative w-full md:w-64">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input type="text" id="search-input" placeholder="Search items (භාණ්ඩ සොයන්න)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Products will be rendered dynamically via JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200 mt-6">
+            <div class="text-5xl mb-3">🔍</div>
+            <h3 class="text-lg font-bold text-slate-800">No items found</h3>
+            <p class="text-slate-500 text-sm">Try searching for another product or switch categories.</p>
+        </div>
+    </section>
+
+    <!-- About Us / Why Choose Us Section -->
+    <section id="about" class="py-16 bg-white border-y border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-brand-600 font-bold text-sm uppercase tracking-wider">Why Choose Us</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1 mb-3">අපෙන්ම මිලදී ගන්නේ ඇයි?</h2>
+                <p class="text-slate-600">Trusted by neighborhood families for quality, honesty, and everyday convenience.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="p-7 rounded-3xl bg-slate-50 border border-slate-100 hover:border-brand-200 hover:shadow-lg transition-all group">
+                    <div class="w-14 h-14 rounded-2xl bg-brand-100 text-3xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                        🌿
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">100% Freshness</h3>
+                    <p class="text-sm font-medium text-brand-700 mb-2">දිනපතා නැවුම් භාණ්ඩ</p>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        We restock fresh vegetables, fruits, and dairy products every morning directly from trusted local suppliers.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="p-7 rounded-3xl bg-slate-50 border border-slate-100 hover:border-accent-200 hover:shadow-lg transition-all group">
+                    <div class="w-14 h-14 rounded-2xl bg-accent-100 text-3xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                        💰
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Fair Local Prices</h3>
+                    <p class="text-sm font-medium text-accent-600 mb-2">සාධාරණ මිල ගණන්</p>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Clear pricing in LKR with honest weights and regular special discounts on essential rice, dhal, and household packs.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="p-7 rounded-3xl bg-slate-50 border border-slate-100 hover:border-brand-200 hover:shadow-lg transition-all group">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-3xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                        🤝
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Friendly Service</h3>
+                    <p class="text-sm font-medium text-brand-700 mb-2">සුහදශීලී සේවාව</p>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Send us your list in advance to pick up quickly on your way home, or enjoy a welcoming shopping experience in-store.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact & Opening Hours Section -->
+    <section id="contact" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-gradient-to-br from-brand-800 to-brand-900 rounded-3xl overflow-hidden shadow-2xl text-white">
+            <div class="p-8 sm:p-12 max-w-4xl mx-auto text-center">
+                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-accent-300 text-xs font-semibold uppercase tracking-wider mb-4">
+                    Visit Us Today
+                </span>
+                <h2 class="text-3xl font-extrabold mb-3">Visit Us or Get in Touch</h2>
+                <p class="text-brand-100 text-sm sm:text-base mb-10">
+                    අපේ වෙළඳසැලට පැමිණෙන්න හෝ වැඩි විස්තර සඳහා අප හා සම්බන්ධ වන්න.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
+                    <!-- Location -->
+                    <div class="flex items-start gap-4 bg-white/10 p-5 rounded-2xl border border-white/10">
+                        <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-xl shrink-0">
+                            📍
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white">Shop Location (ලිපිනය)</h4>
+                            <p class="text-brand-100 text-sm mt-1">No. 123, Main Street, Your Town</p>
+                        </div>
+                    </div>
+
+                    <!-- Phone / WhatsApp -->
+                    <div class="flex items-start gap-4 bg-white/10 p-5 rounded-2xl border border-white/10">
+                        <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-xl shrink-0">
+                            📞
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white">Phone / WhatsApp (දුරකථන)</h4>
+                            <a href="tel:0787803006" class="text-brand-100 hover:text-accent-300 underline-offset-2 hover:underline text-sm mt-1 inline-block transition-colors">0787803006</a>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="flex items-start gap-4 bg-white/10 p-5 rounded-2xl border border-white/10">
+                        <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-xl shrink-0">
+                            ✉️
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-white">Email (විද්‍යුත් තැපෑල)</h4>
+                            <a href="mailto:Sathnulav@gmail.com" class="text-brand-100 hover:text-accent-300 underline-offset-2 hover:underline text-sm mt-1 inline-block break-all transition-colors">Sathnulav@gmail.com</a>
+                        </div>
+                    </div>
+
+                    <!-- Hours -->
+                    <div class="flex items-start gap-4 bg-white/10 p-5 rounded-2xl border border-white/10">
+                        <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-xl shrink-0">
+                            🕒
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white">Opening Hours (විවෘත වේලාවන්)</h4>
+                            <p class="text-brand-100 text-sm mt-1">Monday – Sunday: 7:00 AM – 9:30 PM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm">
+            <p>© <span id="year"></span> <strong class="text-white" id="footer-shop-name">FreshMart Grocery</strong>. All rights reserved.</p>
+            <p class="text-slate-500 text-xs">Interactive Grocery Showcase Template • Prices shown are sample LKR estimates.</p>
+        </div>
+    </footer>
+
+    <!-- Order List / Cart Drawer Overlay -->
+    <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+
+    <!-- Order List / Cart Drawer Panel -->
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <!-- Drawer Header -->
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-brand-50">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl">📝</span>
+                <div>
+                    <h3 class="font-extrabold text-brand-900 text-lg leading-tight">Your Order List</h3>
+                    <p class="text-xs text-brand-700">ඔබේ බඩු ලැයිස්තුව (Quick Estimate)</p>
+                </div>
+            </div>
+            <button onclick="toggleCart()" class="p-2 rounded-xl hover:bg-brand-100 text-slate-600 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Drawer Items List -->
+        <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4">
+            <!-- Cart items rendered dynamically -->
+        </div>
+
+        <!-- Drawer Footer -->
+        <div class="p-5 border-t border-slate-200 bg-slate-50 space-y-4">
+            <div class="flex justify-between items-center">
+                <span class="text-slate-600 font-semibold">Estimated Total (මුළු එකතුව):</span>
+                <span id="cart-total" class="text-2xl font-extrabold text-brand-700">Rs. 0</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="clearCart()" class="py-3 px-4 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition-colors">
+                    Clear List
+                </button>
+                <button onclick="copyOrderList()" class="py-3 px-4 rounded-xl bg-accent-500 hover:bg-accent-600 text-slate-950 font-bold text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                    <span>📋 Copy List</span>
+                </button>
+            </div>
+            <p class="text-[11px] text-center text-slate-500">
+                Copy this list to share via message when ordering or bring it to the shop!
+            </p>
+        </div>
+    </aside>
+
+    <!-- Custom Toast Notification (No alert() used) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        <span id="toast-icon">✅</span>
+        <span id="toast-message">Item added to list!</span>
+    </div>
+
+    <script>
+        // Sample Grocery Inventory Data (Easy to edit!)
+        const products = [
+            // Fresh Produce
+            { id: 1, name: "Fresh Carrots (කැරට්)", category: "produce", categoryLabel: "Fresh Produce", price: 320, unit: "500g", emoji: "🥕", badge: "Fresh Today" },
+            { id: 2, name: "Red Onions (රතු ලූනු)", category: "produce", categoryLabel: "Fresh Produce", price: 480, unit: "1kg", emoji: "🧅", badge: "Local" },
+            { id: 3, name: "Ripe Tomatoes (තක්කාලි)", category: "produce", categoryLabel: "Fresh Produce", price: 290, unit: "500g", emoji: "🍅", badge: "Fresh Today" },
+            { id: 4, name: "Kolikuttu Banana (කෝලිකුට්ටු)", category: "produce", categoryLabel: "Fresh Produce", price: 450, unit: "1kg", emoji: "🍌", badge: "Sweet" },
+            
+            // Dry Goods & Rice
+            { id: 5, name: "Samba Rice (සම්බා සහල්)", category: "dry", categoryLabel: "Dry Goods & Rice", price: 240, unit: "1kg", emoji: "🍚", badge: "Popular" },
+            { id: 6, name: "Red Dhal (රතු පරිප්පු)", category: "dry", categoryLabel: "Dry Goods & Rice", price: 360, unit: "1kg", emoji: "🥣", badge: "Best Value" },
+            { id: 7, name: "White Sugar (සුදු සීනි)", category: "dry", categoryLabel: "Dry Goods & Rice", price: 280, unit: "1kg", emoji: "🧂", badge: "Essential" },
+            { id: 8, name: "Ceylon Tea Pack (තේ කොළ)", category: "dry", categoryLabel: "Dry Goods & Rice", price: 520, unit: "200g", emoji: "🍵", badge: "Premium" },
+
+            // Dairy & Beverages
+            { id: 9, name: "Fresh Milk (නැවුම් කිරි)", category: "dairy", categoryLabel: "Dairy & Beverages", price: 550, unit: "1L", emoji: "🥛", badge: "Chilled" },
+            { id: 10, name: "Farm Eggs (බිත්තර)", category: "dairy", categoryLabel: "Dairy & Beverages", price: 480, unit: "10 pack", emoji: "🥚", badge: "Daily Stock" },
+            { id: 11, name: "Creamy Yoghurt (යෝගට්)", category: "dairy", categoryLabel: "Dairy & Beverages", price: 80, unit: "1 cup", emoji: "🍨", badge: "Kids Fav" },
+
+            // Household Items
+            { id: 12, name: "Dishwash Liquid (සේදුම් දියර)", category: "household", categoryLabel: "Household", price: 420, unit: "500ml", emoji: "🧴", badge: "Lemon Fresh" },
+            { id: 13, name: "Laundry Soap Bar (රෙදි සෝදන සබන්)", category: "household", categoryLabel: "Household", price: 165, unit: "1 bar", emoji: "🧼", badge: "Essential" },
+            { id: 14, name: "Kitchen Tissue Roll (ටිෂූ)", category: "household", categoryLabel: "Household", price: 290, unit: "1 roll", emoji: "🧻", badge: "Soft" },
+        ];
+
+        // App State
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let cart = [];
+
+        // Initialize Page
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('year').textContent = new Date().getFullYear();
+            renderProducts();
+            setupEventListeners();
+            renderCart();
+        });
+
+        // Setup Filter & Search Events
+        function setupEventListeners() {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Update active button styles
+                    filterBtns.forEach(b => {
+                        b.classList.remove('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-600/20');
+                        b.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                    });
+                    btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                    btn.classList.add('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-600/20');
+
+                    currentCategory = btn.getAttribute('data-category');
+                    renderProducts();
+                });
+            });
+
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase().trim();
+                renderProducts();
+            });
+        }
+
+        // Render Product Cards
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            const filtered = products.filter(item => {
+                const matchesCategory = currentCategory === 'all' || item.category === currentCategory;
+                const matchesSearch = item.name.toLowerCase().includes(searchQuery) || item.categoryLabel.toLowerCase().includes(searchQuery);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => `
+                <div class="fade-in bg-white rounded-3xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm hover:shadow-xl hover:border-brand-300 transition-all group">
+                    <div>
+                        <!-- Top Badge & Unit -->
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-50 text-brand-700">
+                                ${item.badge}
+                            </span>
+                            <span class="text-xs font-semibold text-slate-400">${item.unit}</span>
+                        </div>
+                        
+                        <!-- Product Illustration -->
+                        <div class="h-28 rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center text-6xl mb-4 group-hover:scale-105 transition-transform">
+                            ${item.emoji}
+                        </div>
+
+                        <!-- Category & Title -->
+                        <p class="text-[11px] font-semibold text-accent-600 uppercase tracking-wider mb-1">${item.categoryLabel}</p>
+                        <h3 class="font-bold text-slate-900 text-base leading-snug mb-3">${item.name}</h3>
+                    </div>
+
+                    <!-- Price & Action -->
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="block text-[10px] text-slate-400 font-medium">Price</span>
+                            <span class="text-lg font-extrabold text-brand-700">Rs. ${item.price.toLocaleString()}</span>
+                        </div>
+                        <button onclick="addToCart(${item.id})" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition-all active:scale-95">
+                            <span>+ Add</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Add Item to Order List
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(c => c.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+
+            renderCart();
+            showToast(`Added "${product.name.split(' (')[0]}" to list!`);
+        }
+
+        // Update Quantity
+        function updateQty(productId, delta) {
+            const item = cart.find(c => c.id === productId);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(c => c.id !== productId);
+            }
+            renderCart();
+        }
+
+        // Clear Order List
+        function clearCart() {
+            if (cart.length === 0) return;
+            cart = [];
+            renderCart();
+            showToast("Order list cleared.", "🗑️");
+        }
+
+        // Render Cart Drawer
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const badge = document.getElementById('cart-badge');
+            const totalEl = document.getElementById('cart-total');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            badge.textContent = totalItems;
+            totalEl.textContent = `Rs. ${totalPrice.toLocaleString()}`;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
+                        <div class="text-6xl mb-4 opacity-50">🛒</div>
+                        <p class="font-bold text-slate-600">Your list is empty</p>
+                        <p class="text-xs mt-1 max-w-[200px]">Tap "+ Add" on any grocery item to build your quick shopping list.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="flex items-center gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-2xl shrink-0">
+                        ${item.emoji}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold text-slate-800 text-sm truncate">${item.name}</h4>
+                        <p class="text-xs text-brand-700 font-semibold">Rs. ${item.price.toLocaleString()} / ${item.unit}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl p-1">
+                        <button onclick="updateQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-red-50 text-slate-700 font-bold text-sm shadow-sm">-</button>
+                        <span class="w-6 text-center text-xs font-bold">${item.qty}</span>
+                        <button onclick="updateQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-white hover:bg-brand-50 text-slate-700 font-bold text-sm shadow-sm">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Copy Order List to Clipboard (iFrame safe)
+        function copyOrderList() {
+            if (cart.length === 0) {
+                showToast("Your list is empty!", "⚠️");
+                return;
+            }
+
+            const shopName = document.getElementById('nav-shop-name').textContent;
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            
+            let text = `🛒 Order List for ${shopName}\n`;
+            text += `---------------------------\n`;
+            cart.forEach(item => {
+                text += `• ${item.name} x ${item.qty} (${item.unit}) = Rs. ${(item.price * item.qty).toLocaleString()}\n`;
+            });
+            text += `---------------------------\n`;
+            text += `Estimated Total: Rs. ${totalPrice.toLocaleString()}`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Order list copied to clipboard!", "📋");
+            } catch (err) {
+                showToast("Could not copy automatically.", "❌");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Toggle Cart Drawer
+        function toggleCart() {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-overlay');
+            const isClosed = drawer.classList.contains('translate-x-full');
+
+            if (isClosed) {
+                drawer.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                drawer.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Toggle Mobile Menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const openIcon = document.getElementById('menu-icon-open');
+            const closeIcon = document.getElementById('menu-icon-close');
+
+            menu.classList.toggle('hidden');
+            openIcon.classList.toggle('hidden');
+            closeIcon.classList.toggle('hidden');
+        }
+
+        // Show Toast Notification
+        let toastTimeout;
+        function showToast(message, icon = "✅") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
